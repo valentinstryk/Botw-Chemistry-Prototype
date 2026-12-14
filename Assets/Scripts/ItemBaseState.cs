@@ -1,6 +1,8 @@
-﻿namespace DefaultNamespace
+﻿using UnityEngine;
+
+namespace DefaultNamespace
 {
-    public class ItemBaseState
+    public class ItemBaseState : MonoBehaviour
     {
         public Wood wood;
         public ItemStateManager itemStateManager;

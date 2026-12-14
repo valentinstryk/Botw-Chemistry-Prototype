@@ -1,38 +1,26 @@
-﻿using UnityEngine;
+﻿using System.Collections;
+using UnityEngine;
 
 namespace DefaultNamespace
 {
-    public abstract class Wood : MonoBehaviour
+    [RequireComponent(typeof(Rigidbody))]
+    public abstract class Wood : MaterialDesc
 
     {
-        [SerializeField] private ChemistryDescription desc;
-        public bool IsFlammable { get; protected set; }
-        public bool IsConductivity { get; protected set; }
+        public ItemStateManager StateMachine { get; private set; }
+        public ItemIdleState IdleState { get; private set; }
+        public ItemBurningState BurningState { get; private set; }
 
-        public bool isBurning;
-
-        public ItemStateManager StateMachine { get; set; }
-        public ItemIdleState IdleState { get; set; }
-        public ItemBurningState BurningState { get; set; }
+        // public GameObject firePrefab;
 
         protected virtual void Awake()
         {
-            IsFlammable = desc.Flammable;
-            IsConductivity = desc.Conductive;
+            IsFlammable = Desc.Flammable;
+            IsConductivity = Desc.Conductive;
 
-            StateMachine = new ItemStateManager();
+            StateMachine = gameObject.AddComponent<ItemStateManager>();
             IdleState = new ItemIdleState(this, StateMachine);
             BurningState = new ItemBurningState(this, StateMachine);
-        }
-
-        private void Start()
-        {
-            StateMachine.Initialize(IdleState);
-        }
-
-        private void Update()
-        {
-            StateMachine.CurrentItemState.UpdateState();
         }
     }
 }

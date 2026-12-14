@@ -15,8 +15,9 @@ namespace DefaultNamespace
 
         public override void UpdateState()
         {
-            
+            if (wood.isBurning) wood.StateMachine.SwitchState(wood.BurningState);
         }
+
 
         public override void PhysicsUpdate()
         {

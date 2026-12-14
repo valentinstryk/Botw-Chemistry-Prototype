@@ -1,4 +1,5 @@
-﻿using System.Collections;
+﻿using System;
+using System.Collections;
 using Unity.VisualScripting;
 using UnityEngine;
 
@@ -7,33 +8,50 @@ namespace DefaultNamespace
     public class Fire : MonoBehaviour
     {
         [SerializeField] private float range;
-        [SerializeField] private float damage;
-        [SerializeField] private LayerMask targetMask;
+        [SerializeField] private bool isWoodenEntry;
+        [SerializeField] private bool stopFire = false;
+        private bool _isCoroutineRunning = false;
 
-        void OnTriggerEnter(Collider other)
+        //[SerializeField] private Transform firePoint;
+        //[SerializeField] private float damage;
+
+
+        void Awake()
         {
-            if (!other.GetComponentInParent<Wood>()) return;
-            Debug.Log("Поджог начался");
-            StartCoroutine(IgniteRoutine(other.GetComponentInParent<Wood>()));
+            range = 1.79f;
+        }
+
+
+        void OnTriggerStay(Collider other)
+        {
+            if (!other.GetComponentInParent<MaterialDesc>()) return;
+            if (stopFire || _isCoroutineRunning || !other.GetComponentInParent<MaterialDesc>().IsFlammable) return;
+            StartCoroutine(IgniteRoutine(other.GetComponentInParent<MaterialDesc>()));
         }
 
         void OnTriggerExit(Collider other)
         {
-            if (!other.GetComponentInParent<Wood>()) return;
-            Debug.Log("Поджог закончили");
-            StopAllCoroutines();
+            if (!other.GetComponentInParent<MaterialDesc>()) return;
+            if (!other.GetComponentInParent<MaterialDesc>().IsFlammable) return;
+            StopCoroutine(IgniteRoutine(other.GetComponentInParent<MaterialDesc>()));
         }
 
-        void OnDrawGizmos()
+        void StopFire(MaterialDesc material)
         {
-            Gizmos.DrawWireSphere(transform.position, range);
+            if (!material.IsFlammable) return;
+            stopFire = true;
         }
 
-
-        IEnumerator IgniteRoutine(Wood wood)
+        IEnumerator IgniteRoutine(MaterialDesc material)
         {
+            if (stopFire) yield break;
+            _isCoroutineRunning = true;
             yield return new WaitForSeconds(2f);
-            wood.isBurning = true;
+
+            material.isBurning = true;
         }
+
+        void OnEnable() => Water.StopCoroutine += StopFire;
+        void OnDisable() => Water.StopCoroutine -= StopFire;
     }
 }

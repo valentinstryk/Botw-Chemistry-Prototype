@@ -14,4 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DefaultNamespace.ChemistryDescription
   <Conductive>k__BackingField: 0
   <Flammable>k__BackingField: 1
-  <ChemistryPrefab>k__BackingField: {fileID: 4559948038248850904, guid: f6faa9f57cf56a8469a45e753c9d30ba, type: 3}
+  <ChemistryPrefab>k__BackingField: {fileID: 7251879486380165639, guid: c2f6a8962aac3814aa56cb9647c93470, type: 3}

@@ -1,17 +1,27 @@
 ﻿using System;
+using System.Collections;
 using UnityEngine;
+using Random = UnityEngine.Random;
+
 
 namespace DefaultNamespace
 {
     public class Water : MonoBehaviour
     {
-        public static event Action<Wood> StopCoroutine;
-
-        void OnTriggerEnter(Collider other)
+        void OnTriggerStay(Collider other)
         {
-            if (!other.GetComponent<Wood>()) return;
-            other.GetComponent<Wood>().isBurning = false;
-            StopCoroutine?.Invoke(other.GetComponent<Wood>());
+            var material = other.GetComponentInParent<MaterialDesc>();
+            if (other.CompareTag("Fire"))
+            {
+                Debug.Log("TRUE");
+                Destroy(other.gameObject);
+            }
+
+            if (material == null)
+
+                return;
+
+            Destroy(material.GetComponent<Fire>());
         }
     }
 }

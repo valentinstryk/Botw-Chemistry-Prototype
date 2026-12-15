@@ -4,12 +4,12 @@ namespace DefaultNamespace
 {
     public class ItemBaseState : MonoBehaviour
     {
-        public Wood wood;
+        public MaterialDesc material;
         public ItemStateManager itemStateManager;
 
-        public ItemBaseState(Wood wood, ItemStateManager itemStateManager)
+        public ItemBaseState(MaterialDesc material, ItemStateManager itemStateManager)
         {
-            this.wood = wood;
+            this.material = material;
             this.itemStateManager = itemStateManager;
         }
 

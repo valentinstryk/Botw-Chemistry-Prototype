@@ -8,25 +8,24 @@ namespace DefaultNamespace
         private GameObject _firePrefab;
         private bool stopFire = false;
 
-        public ItemBurningState(Wood wood, ItemStateManager itemStateManager) : base(wood, itemStateManager)
+        public ItemBurningState(MaterialDesc material, ItemStateManager itemStateManager) : base(material,
+            itemStateManager)
         {
         }
 
         public override void EnterState()
         {
-            _firePrefab = Instantiate(wood.Desc.ChemistryPrefab, wood.transform.position, Quaternion.identity);
-            wood.transform.GetComponentInChildren<SphereCollider>().isTrigger = true;
-            if (wood.GetComponent<Fire>() != null) return;
-            wood.AddComponent<Fire>();
+            if (!material.IsMaterialBurning()) return;
+            _firePrefab = Instantiate(material.Desc.ChemistryPrefab, material.transform.position, Quaternion.identity);
+            material.transform.GetComponentInChildren<SphereCollider>().isTrigger = true;
         }
 
         public override void UpdateState()
         {
-            if (!wood.isBurning)
-            {
-                Destroy(_firePrefab);
-                wood.StateMachine.SwitchState(wood.IdleState);
-            }
+            if (material.IsMaterialBurning()) return;
+
+            Destroy(_firePrefab);
+            material.StateMachine.SwitchState(material.IdleState);
         }
 
 

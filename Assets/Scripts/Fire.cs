@@ -18,40 +18,52 @@ namespace DefaultNamespace
 
         void Awake()
         {
+            stopFire = false;
+            _isCoroutineRunning = false;
             range = 1.79f;
         }
 
 
         void OnTriggerStay(Collider other)
         {
-            if (!other.GetComponentInParent<MaterialDesc>()) return;
-            if (stopFire || _isCoroutineRunning || !other.GetComponentInParent<MaterialDesc>().IsFlammable) return;
-            StartCoroutine(IgniteRoutine(other.GetComponentInParent<MaterialDesc>()));
+            var material = other.GetComponentInParent<MaterialDesc>();
+            if (material == null || !material.IsFlammable || material.IsMaterialBurning() ||
+                _isCoroutineRunning) return;
+            StartCoroutine(IgniteRoutine(material));
         }
 
         void OnTriggerExit(Collider other)
         {
-            if (!other.GetComponentInParent<MaterialDesc>()) return;
-            if (!other.GetComponentInParent<MaterialDesc>().IsFlammable) return;
-            StopCoroutine(IgniteRoutine(other.GetComponentInParent<MaterialDesc>()));
+            var material = other.GetComponentInParent<MaterialDesc>();
+            if (material == null || !material.IsFlammable || !material.IsMaterialBurning()) return;
+            StopCoroutine(IgniteRoutine(material));
         }
 
-        void StopFire(MaterialDesc material)
-        {
-            if (!material.IsFlammable) return;
-            stopFire = true;
-        }
+        /* void StopFire(MaterialDesc material)
+         {
+             StartCoroutine(StopFireRoutine(material));
+         }
 
+         /*  IEnumerator StopFireRoutine(MaterialDesc material)
+           {
+               if (!material.IsFlammable) yield break;
+               stopFire = true;
+               yield return new WaitForSeconds(2f);
+               _isCoroutineRunning = false;
+               stopFire = false;
+           }
+
+   */
         IEnumerator IgniteRoutine(MaterialDesc material)
         {
-            if (stopFire) yield break;
+            if (stopFire || material.IsMaterialBurning()) yield break;
             _isCoroutineRunning = true;
-            yield return new WaitForSeconds(2f);
+            yield return new WaitForSeconds(1.2f);
 
-            material.isBurning = true;
+            material.AddComponent<Fire>();
         }
 
-        void OnEnable() => Water.StopCoroutine += StopFire;
-        void OnDisable() => Water.StopCoroutine -= StopFire;
+        // void OnEnable() => Water.StopCoroutine += StopFire;
+        //void OnDisable() => Water.StopCoroutine -= StopFire;
     }
 }

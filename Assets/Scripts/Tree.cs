@@ -7,7 +7,7 @@
             StateMachine.Initialize(IdleState);
         }
 
-        private void Update()
+        void Update()
         {
             StateMachine.CurrentItemState.UpdateState();
         }
